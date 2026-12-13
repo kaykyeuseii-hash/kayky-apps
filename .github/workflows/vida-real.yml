@@ -1,0 +1,24 @@
+name: Publicar Vida Real 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/vida-real.yml"]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o ZIP oficial do site e extrair o APK
+        run: |
+          curl -L --fail -o pacote.zip "https://kayky-apps.web.app/vida-real-1.0.0.zip"
+          unzip -o pacote.zip
+          ls -l "VidaReal_1.0.0.apk"
+          echo "57ed3f2d44cac42cb7a28a76d1ea3dcf  VidaReal_1.0.0.apk" | md5sum -c -
+      - name: Publicar o APK como download direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "vida-real-1.0.0" >/dev/null 2>&1 || gh release create "vida-real-1.0.0" --title "Vida Real 1.0.0" --notes "Baixe o arquivo .apk, toque nele no celular e toque em Instalar."
+          gh release upload "vida-real-1.0.0" "VidaReal_1.0.0.apk" --clobber
