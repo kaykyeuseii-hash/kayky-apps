@@ -1,0 +1,24 @@
+name: Publicar Meus Treinos 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/meus-treinos.yml"]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o ZIP oficial do site e extrair o APK
+        run: |
+          curl -L --fail -o pacote.zip "https://kayky-apps.web.app/meus-treinos-1.0.0.zip"
+          unzip -o pacote.zip
+          ls -l "MeusTreinos_1.0.0.apk"
+          echo "dc67c91a0c2c72a96b6de77505be764d  MeusTreinos_1.0.0.apk" | md5sum -c -
+      - name: Publicar o APK como download direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "meus-treinos-1.0.0" >/dev/null 2>&1 || gh release create "meus-treinos-1.0.0" --title "Meus Treinos 1.0.0" --notes "Baixe o arquivo .apk, toque nele no celular e toque em Instalar."
+          gh release upload "meus-treinos-1.0.0" "MeusTreinos_1.0.0.apk" --clobber
