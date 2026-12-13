@@ -1,0 +1,24 @@
+name: Publicar Teclado K 4.6.5
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/teclado-k.yml"]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o ZIP oficial do site e extrair o APK
+        run: |
+          curl -L --fail -o pacote.zip "https://kayky-apps.web.app/teclado-k-4.6.5.zip"
+          unzip -o pacote.zip
+          ls -l "TecladoK_4.6.5.apk"
+          echo "a96ff60be00c9940adc6dd4b23f1aaa1  TecladoK_4.6.5.apk" | md5sum -c -
+      - name: Publicar o APK como download direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "teclado-k-4.6.5" >/dev/null 2>&1 || gh release create "teclado-k-4.6.5" --title "Teclado K 4.6.5" --notes "Baixe o arquivo .apk, toque nele no celular e toque em Instalar."
+          gh release upload "teclado-k-4.6.5" "TecladoK_4.6.5.apk" --clobber
