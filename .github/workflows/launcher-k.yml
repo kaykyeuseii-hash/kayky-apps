@@ -1,0 +1,24 @@
+name: Publicar Launcher K 1.3.0
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/launcher-k.yml"]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o ZIP oficial do site e extrair o APK
+        run: |
+          curl -L --fail -o pacote.zip "https://kayky-apps.web.app/launcher-k-1.3.0.zip"
+          unzip -o pacote.zip
+          ls -l "LauncherK_1.3.0.apk"
+          echo "702a30ea627fcf0041898470729a0bab  LauncherK_1.3.0.apk" | md5sum -c -
+      - name: Publicar o APK como download direto
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "launcher-k-1.3.0" >/dev/null 2>&1 || gh release create "launcher-k-1.3.0" --title "Launcher K 1.3.0" --notes "Baixe o arquivo .apk, toque nele no celular e toque em Instalar."
+          gh release upload "launcher-k-1.3.0" "LauncherK_1.3.0.apk" --clobber
