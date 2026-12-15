@@ -1,0 +1,24 @@
+name: Publicar Real Launcher 2.0.9
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/real-launcher.yml"]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o ZIP oficial do site e extrair o APK
+        run: |
+          curl -L --fail -o pacote.zip "https://kayky-apps.web.app/real-launcher-2.0.9.zip"
+          unzip -o pacote.zip
+          ls -l "RealLauncher_2.0.9.apk"
+          echo "e3819e214c3bc8fcd23d2af46e5f4dfe  RealLauncher_2.0.9.apk" | md5sum -c -
+      - name: Publicar o APK como download direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "real-launcher-2.0.9" >/dev/null 2>&1 || gh release create "real-launcher-2.0.9" --title "Real Launcher 2.0.9" --notes "Baixe o arquivo .apk, toque nele no celular e toque em Instalar."
+          gh release upload "real-launcher-2.0.9" "RealLauncher_2.0.9.apk" --clobber
